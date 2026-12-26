@@ -1,26 +1,31 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#1746a2"><title>Minha ficha de treino</title>
+<meta name="theme-color" content="#10243f"><title>Minha ficha de treino</title>
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
 <style>
-:root{color-scheme:light dark;--bg:#eef1f5;--card:#fff;--ink:#14213d;--soft:#566078;--blue:#1746a2;--on:#fff;--hi:#f2b705}
-@media(prefers-color-scheme:dark){:root{--bg:#0f1626;--card:#19233a;--ink:#eef2fa;--soft:#a7b1c8;--blue:#7ea6ff;--on:#0f1626}}
-*{box-sizing:border-box}body{margin:0 auto;max-width:520px;padding:calc(16px + env(safe-area-inset-top)) 16px 40px;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
-h1{font:800 2rem/1.1 "Arial Narrow","Roboto Condensed",system-ui;margin:0 0 4px}p{margin:4px 0;color:var(--soft)}
-.f{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}label{font-size:.85rem;color:var(--soft)}
-select,button{font:inherit;width:100%;min-height:44px;border-radius:8px;border:1px solid var(--soft);background:var(--card);color:var(--ink)}
-details{background:var(--card);border-radius:10px;margin:8px 0;padding:12px;border-left:6px solid var(--blue)}
-details.ok{border-left-color:var(--hi);opacity:.7}summary{cursor:pointer;font-weight:700}summary span{display:block;font-weight:400;color:var(--soft)}
+:root{color-scheme:light dark;--bg:#f0f3f7;--card:#fff;--ink:#10243f;--soft:#53627a;--line:#cfd8e5;--blue:#1d5fd1;--on:#fff;--bar:#10243f;--hi:#ffb020}
+@media(prefers-color-scheme:dark){:root{--bg:#0a1220;--card:#131f33;--ink:#edf2fa;--soft:#a3b0c6;--line:#2b3b56;--blue:#77a8ff;--on:#0a1220;--bar:#1a2a45}}
+*{box-sizing:border-box}body{margin:0 auto;max-width:520px;padding:calc(16px + env(safe-area-inset-top)) 16px 230px;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+h1{font-size:1.7rem;line-height:1.15;margin:4px 0}p{margin:4px 0 10px;color:var(--soft)}
+button,input{font:inherit;min-height:46px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+button{width:100%;cursor:pointer;margin:4px 0;padding:6px 10px}
+button.on{border:2px solid var(--blue);font-weight:700}button.go{background:var(--blue);color:var(--on);border:0;font-weight:700}button:disabled{opacity:.4}
+.row{display:flex;gap:6px}
+label.x{display:block;padding:8px;border-bottom:1px solid var(--line)}label.x input{min-height:0;margin-right:8px}
+details{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:8px 0;padding:12px}
+details.ok{border-color:var(--hi);border-width:2px}summary{cursor:pointer;font-weight:700}summary span{display:block;font-weight:400;color:var(--soft)}
 svg{display:block;width:100%;max-width:240px;margin:8px auto;stroke:var(--blue);stroke-width:4;fill:none;stroke-linecap:round;stroke-linejoin:round}
-button.done{background:var(--blue);color:var(--on);border:0;margin-top:8px;font-weight:700}
+footer{position:fixed;left:0;right:0;bottom:0;background:var(--bar);color:#fff;padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
+footer>div{max-width:496px;margin:auto}footer .row{align-items:center}footer label{flex:1;font-size:.8rem}footer input{width:100%;min-height:40px}
+#clock{font:800 2.4rem/1 system-ui;font-variant-numeric:tabular-nums;min-width:110px}#msg{font-size:.9rem;min-height:1.4em}
+footer button{min-height:44px}
 </style></head><body>
-<h1 id="t"></h1><p id="s"></p>
-<div class="f">
-<label>Objetivo<select id="goal"></select></label>
-<label>Dias por semana<select id="freq"><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label>
-<label style="grid-column:1/-1">Ver treino de<select id="day"></select></label></div>
-<main id="list"></main>
-<p><small>Os bonecos são esquemas simplificados. Pare se sentir dor, tontura ou falta de ar anormal. Se tiver problema de saúde, lesão ou estiver parado há muito tempo, procure um médico e um profissional de educação física antes.</small></p>
+<main id="app"></main>
+<footer><div>
+<div class="row"><span id="clock">0:00</span><button class="go" id="start">Iniciar descanso</button></div>
+<div id="msg" aria-live="polite">Descanso entre séries</div>
+<div class="row"><label>Mínimo (s)<input id="min" type="number" min="5" step="5" inputmode="numeric"></label><label>Máximo (s)<input id="max" type="number" min="5" step="5" inputmode="numeric"></label></div>
+</div></footer>
 <script>
 // pose: cabeça, ombro, quadril, joelho, pé, cotovelo, mão (x,y)
 const P=s=>s.split(' ').map(n=>n.split(',').map(Number));
@@ -36,33 +41,60 @@ stiff:['Stiff (levantamento)','Joelhos pouco dobrados, leve o quadril para trás
 abdom:['Abdominal curto','Deitado, joelhos dobrados, tire os ombros do chão soltando o ar.','Não puxe o pescoço.','14,80 24,82 50,84 64,66 76,86 26,70 18,76','24,62 31,70 50,84 64,66 76,86 42,68 48,62'],
 prancha:['Prancha','Apoie antebraços e pés, contraia abdômen e glúteos, respire normalmente.','Não levante nem afunde o quadril.','18,60 28,66 54,73 70,78 88,86 28,86 42,86','18,58 28,65 54,72 70,78 88,86 28,86 42,86'],
 escal:['Escalador','Em posição de flexão, traga um joelho ao peito e volte, alternando as pernas.','Não suba demais o quadril.','18,44 28,52 54,62 70,74 88,86 29,69 30,86','18,44 28,52 54,62 42,78 58,82 29,69 30,86']};
-const G={hip:['Hipertrofia','3 a 4 séries de 8 a 12','60 a 90 s'],forca:['Força','4 séries de 4 a 6, com mais carga','2 a 3 min'],emag:['Emagrecimento','3 séries de 12 a 15, em circuito','30 a 45 s'],cond:['Condicionamento','3 rodadas de 40 s de esforço','20 s']};
-const T={A:['Corpo todo A','agach flex remada ponte prancha'],B:['Corpo todo B','afundo ombro stiff rosca abdom'],S:['Superiores','flex remada ombro rosca prancha'],I:['Inferiores','agach afundo stiff ponte abdom'],C:['Cardio e abdômen','escal agach afundo abdom prancha']};
-const W={2:{1:'A',4:'B'},3:{1:'A',3:'B',5:'C'},4:{1:'S',2:'I',4:'S',5:'I'},5:{1:'S',2:'I',3:'C',4:'S',5:'I'}};
-const D=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'],$=id=>document.getElementById(id);
-const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},set=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
-for(const k in G)$('goal').add(new Option(G[k][0],k));
-D.forEach((d,i)=>$('day').add(new Option(d,i)));
-$('goal').value=get('goal')||'hip';$('freq').value=get('freq')||'3';$('day').value=new Date().getDay();
-let figs=[];
-function draw(){
-const g=G[$('goal').value],d=+$('day').value,k=W[$('freq').value][d];set('goal',$('goal').value);set('freq',$('freq').value);
-$('t').textContent=k?T[k][0]:'Dia de descanso';
-$('s').textContent=D[d]+(k?`. Aqueça por 5 a 10 minutos antes. Descanso entre séries: ${g[2]}.`:'. Recupere-se; uma caminhada leve é bem-vinda.');
-const l=$('list');l.innerHTML='';figs=[];
-if(!k)return;
-T[k][1].split(' ').forEach(id=>{const e=E[id],el=document.createElement('details');
-const key='ok-'+new Date().toDateString()+d+id;
-const reps=id=='prancha'?'3 séries de 20 a 40 s':g[1];
-el.innerHTML=`<summary>${e[0]}<span>${reps}</span></summary><svg viewBox="0 0 100 100" role="img" aria-label="Demonstração: ${e[0]}"></svg><p><b>Como fazer:</b> ${e[1]}</p><p><b>Evite:</b> ${e[2]}</p><button class="done"></button>`;
-const b=el.querySelector('button'),paint=()=>{const ok=get(key)=='1';el.classList.toggle('ok',ok);b.textContent=ok?'Feito ✓ (desmarcar)':'Marcar como feito'};
-b.onclick=()=>{set(key,get(key)=='1'?'0':'1');paint()};paint();
-figs.push([el,el.querySelector('svg'),P(e[3]),P(e[4])]);l.append(el)})}
+const G={hip:['Hipertrofia','3 a 4 séries de 8 a 12',60,90],forca:['Força','4 séries de 4 a 6, com mais carga',120,180],emag:['Emagrecimento','3 séries de 12 a 15',30,45],cond:['Condicionamento','3 rodadas de 40 s',15,30]};
+const PLAN={2:['Corpo todo A','Corpo todo B'],3:['Corpo todo A','Corpo todo B','Cardio e abdômen'],4:['Superiores A','Inferiores A','Superiores B','Inferiores B'],5:['Superiores A','Inferiores A','Cardio e abdômen','Superiores B','Inferiores B']};
+const T={'Corpo todo A':'agach flex remada ponte prancha','Corpo todo B':'afundo ombro stiff rosca abdom','Cardio e abdômen':'escal agach afundo abdom prancha','Superiores A':'flex remada ombro rosca prancha','Superiores B':'ombro remada flex rosca abdom','Inferiores A':'agach afundo stiff ponte abdom','Inferiores B':'stiff ponte agach afundo prancha'};
+const D=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'],$=id=>document.getElementById(id),app=$('app');
+const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let saved=get('ficha2'),S,step,view,figs=[];
+const el=(tag,html,cls)=>{const e=document.createElement(tag);e.innerHTML=html;if(cls)e.className=cls;app.append(e);return e};
+const btn=(text,fn,cls)=>{const b=el('button',text,cls);b.onclick=fn;return b};
+const go=n=>{step=n;render();scrollTo(0,0)};
+const days=()=>[...S.days].sort((a,b)=>(a||7)-(b||7));
+function rest(k){$('min').value=G[k][2];$('max').value=G[k][3];set('rest',[G[k][2],G[k][3]])}
+function edit(){S=saved?JSON.parse(JSON.stringify(saved)):{goal:null,days:[],ex:{}};go(1)}
+function render(){app.innerHTML='';figs=[];
+if(step==1){el('p','Etapa 1 de 3');el('h1','Qual é o seu objetivo?');
+for(const k in G)btn(G[k][0],()=>{S.goal=k;render()},S.goal==k?'on':'');
+btn('Próxima etapa',()=>go(2),'go').disabled=!S.goal}
+else if(step==2){el('p','Etapa 2 de 3');el('h1','Em quais dias vai treinar?');el('p','Escolha de 2 a 5 dias.');
+[1,2,3,4,5,6,0].forEach(d=>{const on=S.days.includes(d),b=btn(D[d],()=>{S.days=on?S.days.filter(x=>x!=d):[...S.days,d];S.ex={};render()},on?'on':'');b.disabled=!on&&S.days.length>=5});
+btn('Próxima etapa',()=>go(3),'go').disabled=S.days.length<2;btn('Voltar',()=>go(1))}
+else if(step==3){el('p','Etapa 3 de 3');el('h1','Monte sua ficha');el('p','Já marcamos uma sugestão. Ajuste os exercícios de cada dia.');
+const save=()=>{saved=S;set('ficha2',S);rest(S.goal);view=new Date().getDay();go(4)};
+days().forEach((d,i)=>{const name=PLAN[S.days.length][i];S.ex[d]=S.ex[d]||T[name].split(' ');
+const box=el('details',`<summary>${D[d]}<span>${name}</span></summary>`);box.open=i==0;
+for(const id in E){const l=document.createElement('label');l.className='x';l.innerHTML=`<input type="checkbox">${E[id][0]}`;const c=l.firstChild;c.checked=S.ex[d].includes(id);
+c.onchange=()=>{S.ex[d]=c.checked?[...S.ex[d],id]:S.ex[d].filter(x=>x!=id);ok.disabled=days().some(x=>S.ex[x]&&!S.ex[x].length)};box.append(l)}});
+const ok=btn('Salvar minha ficha',save,'go');ok.disabled=days().some(x=>S.ex[x]&&!S.ex[x].length);btn('Voltar',()=>go(2))}
+else{const S=saved,list=S.ex[view],g=G[S.goal];el('p',`${g[0]}, ${D[view]}${view==new Date().getDay()?' (hoje)':''}`);
+el('h1',list?'Seu treino':'Dia de descanso');
+const nav=el('div','','row');[1,2,3,4,5,6,0].forEach(d=>{const b=document.createElement('button');b.textContent=D[d].slice(0,3);b.setAttribute('aria-label',D[d]);b.style.padding='0';b.className=d==view?'on':'';if(S.ex[d]&&S.days.includes(d))b.style.background='var(--line)';b.onclick=()=>{view=d;render()};nav.append(b)});
+if(list&&S.days.includes(view)){el('p','Aqueça por 5 a 10 minutos. Toque em um exercício para ver a execução.');
+list.forEach(id=>{const e=E[id],box=el('details',`<summary>${e[0]}<span>${id=='prancha'?'3 séries de 20 a 40 s':g[1]}</span></summary><svg viewBox="0 0 100 100" role="img" aria-label="Demonstração: ${e[0]}"></svg><p><b>Como fazer:</b> ${e[1]}</p><p><b>Evite:</b> ${e[2]}</p>`);
+const key='ok-'+new Date().toDateString()+view+id,b=document.createElement('button');
+const paint=()=>{const k=get(key);box.classList.toggle('ok',!!k);b.textContent=k?'Feito ✓ (desmarcar)':'Marcar como feito'};
+b.onclick=()=>{set(key,!get(key));paint()};paint();box.append(b);figs.push([box,box.querySelector('svg'),P(e[3]),P(e[4])])})}
+else el('p','Recupere-se. Toque em um dia destacado para ver o treino.');
+btn('Alterar minha ficha',edit);
+el('p','<small>Bonecos são esquemas simplificados. Pare se sentir dor ou tontura. Com lesão ou problema de saúde, procure um médico e um profissional de educação física.</small>')}}
 function anim(t){const m=(1-Math.cos(t/500))/2;
-for(const[el,s,a,b]of figs){if(!el.open)continue;
+for(const[box,s,a,b]of figs){if(!box.open)continue;
 const[h,o,q,j,f,c,n]=a.map((p,i)=>p.map((v,x)=>(v+(b[i][x]-v)*m).toFixed(1)));
 s.innerHTML=`<path d="M5 93H95" opacity=".3"/><circle cx="${h[0]}" cy="${h[1]}" r="6"/><path d="M${o}L${q}L${j}L${f}M${o}L${c}L${n}"/>`}
 requestAnimationFrame(anim)}
-['goal','freq','day'].forEach(i=>$(i).onchange=draw);draw();requestAnimationFrame(anim);
+let t0=0,timer,ac,phase;
+const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+function beep(n){try{for(let i=0;i<n;i++){const o=ac.createOscillator();o.frequency.value=880;o.connect(ac.destination);o.start(ac.currentTime+i*.3);o.stop(ac.currentTime+i*.3+.18)}navigator.vibrate&&navigator.vibrate(Array(n*2-1).fill(200))}catch(e){}}
+function stop(m){clearInterval(timer);t0=0;$('start').textContent='Iniciar descanso';$('msg').textContent=m}
+function tick(){const s=Math.floor((Date.now()-t0)/1000),a=+$('min').value,b=Math.max(a,+$('max').value);$('clock').textContent=fmt(s);
+if(s>=b){$('clock').textContent=fmt(b);beep(3);stop('Tempo máximo! Volte para a próxima série.')}
+else if(s>=a&&phase<1){phase=1;beep(1);$('msg').textContent='Mínimo atingido. Já pode voltar.'}}
+$('start').onclick=()=>{if(t0){stop('Descanso encerrado.');return}
+try{ac=ac||new AudioContext();ac.resume()}catch(e){}
+t0=Date.now();phase=0;$('start').textContent='Parar';$('msg').textContent='Descansando...';tick();timer=setInterval(tick,250)};
+['min','max'].forEach(i=>$(i).onchange=()=>{let a=Math.max(5,+$('min').value||5),b=Math.max(a,+$('max').value||a);$('min').value=a;$('max').value=b;set('rest',[a,b])});
+[$('min').value,$('max').value]=get('rest')||[60,90];
+view=new Date().getDay();if(saved)go(4);else edit();requestAnimationFrame(anim);
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>
