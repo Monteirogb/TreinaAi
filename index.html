@@ -1,0 +1,68 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1746a2"><title>Minha ficha de treino</title>
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{color-scheme:light dark;--bg:#eef1f5;--card:#fff;--ink:#14213d;--soft:#566078;--blue:#1746a2;--on:#fff;--hi:#f2b705}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1626;--card:#19233a;--ink:#eef2fa;--soft:#a7b1c8;--blue:#7ea6ff;--on:#0f1626}}
+*{box-sizing:border-box}body{margin:0 auto;max-width:520px;padding:calc(16px + env(safe-area-inset-top)) 16px 40px;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+h1{font:800 2rem/1.1 "Arial Narrow","Roboto Condensed",system-ui;margin:0 0 4px}p{margin:4px 0;color:var(--soft)}
+.f{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}label{font-size:.85rem;color:var(--soft)}
+select,button{font:inherit;width:100%;min-height:44px;border-radius:8px;border:1px solid var(--soft);background:var(--card);color:var(--ink)}
+details{background:var(--card);border-radius:10px;margin:8px 0;padding:12px;border-left:6px solid var(--blue)}
+details.ok{border-left-color:var(--hi);opacity:.7}summary{cursor:pointer;font-weight:700}summary span{display:block;font-weight:400;color:var(--soft)}
+svg{display:block;width:100%;max-width:240px;margin:8px auto;stroke:var(--blue);stroke-width:4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+button.done{background:var(--blue);color:var(--on);border:0;margin-top:8px;font-weight:700}
+</style></head><body>
+<h1 id="t"></h1><p id="s"></p>
+<div class="f">
+<label>Objetivo<select id="goal"></select></label>
+<label>Dias por semana<select id="freq"><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label>
+<label style="grid-column:1/-1">Ver treino de<select id="day"></select></label></div>
+<main id="list"></main>
+<p><small>Os bonecos são esquemas simplificados. Pare se sentir dor, tontura ou falta de ar anormal. Se tiver problema de saúde, lesão ou estiver parado há muito tempo, procure um médico e um profissional de educação física antes.</small></p>
+<script>
+// pose: cabeça, ombro, quadril, joelho, pé, cotovelo, mão (x,y)
+const P=s=>s.split(' ').map(n=>n.split(',').map(Number));
+const E={
+agach:['Agachamento','Pés na largura dos ombros, desça o quadril para trás com o peito aberto.','Não deixe os joelhos caírem para dentro.','50,14 50,26 50,52 51,70 50,90 62,34 74,30','56,32 48,43 34,66 60,68 50,90 62,48 76,44'],
+flex:['Flexão de braço','Corpo reto da cabeça aos pés. Se for difícil, apoie os joelhos.','Não deixe o quadril afundar.','18,48 28,54 54,66 70,74 88,86 29,70 30,86','18,68 29,73 55,78 71,82 88,86 42,70 30,86'],
+afundo:['Afundo','Um passo à frente, desça até os dois joelhos dobrarem perto de 90°. Faça os dois lados.','Não jogue o tronco para a frente.','50,14 50,26 50,52 60,70 68,90 50,40 50,52','50,28 50,40 50,66 70,68 70,90 50,54 50,66'],
+ponte:['Ponte de glúteos','Deitado, pés no chão, suba o quadril apertando os glúteos.','Não arqueie a lombar no alto.','12,80 22,82 48,82 64,64 72,86 36,86 50,86','12,80 22,82 46,64 66,60 72,86 36,86 50,86'],
+remada:['Remada curvada','Tronco inclinado, coluna reta, puxe o peso (halter ou mochila) até a cintura.','Não arredonde as costas.','74,30 64,36 42,52 50,70 46,90 64,50 64,64','74,30 64,36 42,52 50,70 46,90 50,34 58,48'],
+ombro:['Desenvolvimento de ombros','Empurre o peso dos ombros até acima da cabeça, abdômen firme.','Não incline o tronco para trás.','50,16 50,29 50,56 50,73 50,91 62,40 60,28','50,16 50,29 50,56 50,73 50,91 56,16 54,4'],
+rosca:['Rosca de bíceps','Cotovelos junto ao corpo, suba e desça o peso devagar.','Não balance o tronco.','50,14 50,26 50,54 50,72 50,90 51,42 54,57','50,14 50,26 50,54 50,72 50,90 51,42 63,32'],
+stiff:['Stiff (levantamento)','Joelhos pouco dobrados, leve o quadril para trás e desça o peso rente às pernas.','Não curve a coluna.','50,14 50,26 50,54 50,72 50,90 51,40 52,54','78,40 68,44 42,52 48,71 50,90 67,58 66,72'],
+abdom:['Abdominal curto','Deitado, joelhos dobrados, tire os ombros do chão soltando o ar.','Não puxe o pescoço.','14,80 24,82 50,84 64,66 76,86 26,70 18,76','24,62 31,70 50,84 64,66 76,86 42,68 48,62'],
+prancha:['Prancha','Apoie antebraços e pés, contraia abdômen e glúteos, respire normalmente.','Não levante nem afunde o quadril.','18,60 28,66 54,73 70,78 88,86 28,86 42,86','18,58 28,65 54,72 70,78 88,86 28,86 42,86'],
+escal:['Escalador','Em posição de flexão, traga um joelho ao peito e volte, alternando as pernas.','Não suba demais o quadril.','18,44 28,52 54,62 70,74 88,86 29,69 30,86','18,44 28,52 54,62 42,78 58,82 29,69 30,86']};
+const G={hip:['Hipertrofia','3 a 4 séries de 8 a 12','60 a 90 s'],forca:['Força','4 séries de 4 a 6, com mais carga','2 a 3 min'],emag:['Emagrecimento','3 séries de 12 a 15, em circuito','30 a 45 s'],cond:['Condicionamento','3 rodadas de 40 s de esforço','20 s']};
+const T={A:['Corpo todo A','agach flex remada ponte prancha'],B:['Corpo todo B','afundo ombro stiff rosca abdom'],S:['Superiores','flex remada ombro rosca prancha'],I:['Inferiores','agach afundo stiff ponte abdom'],C:['Cardio e abdômen','escal agach afundo abdom prancha']};
+const W={2:{1:'A',4:'B'},3:{1:'A',3:'B',5:'C'},4:{1:'S',2:'I',4:'S',5:'I'},5:{1:'S',2:'I',3:'C',4:'S',5:'I'}};
+const D=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'],$=id=>document.getElementById(id);
+const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},set=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+for(const k in G)$('goal').add(new Option(G[k][0],k));
+D.forEach((d,i)=>$('day').add(new Option(d,i)));
+$('goal').value=get('goal')||'hip';$('freq').value=get('freq')||'3';$('day').value=new Date().getDay();
+let figs=[];
+function draw(){
+const g=G[$('goal').value],d=+$('day').value,k=W[$('freq').value][d];set('goal',$('goal').value);set('freq',$('freq').value);
+$('t').textContent=k?T[k][0]:'Dia de descanso';
+$('s').textContent=D[d]+(k?`. Aqueça por 5 a 10 minutos antes. Descanso entre séries: ${g[2]}.`:'. Recupere-se; uma caminhada leve é bem-vinda.');
+const l=$('list');l.innerHTML='';figs=[];
+if(!k)return;
+T[k][1].split(' ').forEach(id=>{const e=E[id],el=document.createElement('details');
+const key='ok-'+new Date().toDateString()+d+id;
+const reps=id=='prancha'?'3 séries de 20 a 40 s':g[1];
+el.innerHTML=`<summary>${e[0]}<span>${reps}</span></summary><svg viewBox="0 0 100 100" role="img" aria-label="Demonstração: ${e[0]}"></svg><p><b>Como fazer:</b> ${e[1]}</p><p><b>Evite:</b> ${e[2]}</p><button class="done"></button>`;
+const b=el.querySelector('button'),paint=()=>{const ok=get(key)=='1';el.classList.toggle('ok',ok);b.textContent=ok?'Feito ✓ (desmarcar)':'Marcar como feito'};
+b.onclick=()=>{set(key,get(key)=='1'?'0':'1');paint()};paint();
+figs.push([el,el.querySelector('svg'),P(e[3]),P(e[4])]);l.append(el)})}
+function anim(t){const m=(1-Math.cos(t/500))/2;
+for(const[el,s,a,b]of figs){if(!el.open)continue;
+const[h,o,q,j,f,c,n]=a.map((p,i)=>p.map((v,x)=>(v+(b[i][x]-v)*m).toFixed(1)));
+s.innerHTML=`<path d="M5 93H95" opacity=".3"/><circle cx="${h[0]}" cy="${h[1]}" r="6"/><path d="M${o}L${q}L${j}L${f}M${o}L${c}L${n}"/>`}
+requestAnimationFrame(anim)}
+['goal','freq','day'].forEach(i=>$(i).onchange=draw);draw();requestAnimationFrame(anim);
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
