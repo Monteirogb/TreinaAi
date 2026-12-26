@@ -42,10 +42,87 @@ stiff:['Stiff (levantamento)','Joelhos pouco dobrados, leve o quadril para trás
 abdom:['Abdominal curto','Deitado, joelhos dobrados, tire os ombros do chão soltando o ar.','Não puxe o pescoço.','14,80 24,82 50,84 64,66 76,86 26,70 18,76','24,62 31,70 50,84 64,66 76,86 42,68 48,62'],
 prancha:['Prancha','Apoie antebraços e pés, contraia abdômen e glúteos, respire normalmente.','Não levante nem afunde o quadril.','18,60 28,66 54,73 70,78 88,86 28,86 42,86','18,58 28,65 54,72 70,78 88,86 28,86 42,86'],
 escal:['Escalador','Em posição de flexão, traga um joelho ao peito e volte, alternando as pernas.','Não suba demais o quadril.','18,44 28,52 54,62 70,74 88,86 29,69 30,86','18,44 28,52 54,62 42,78 58,82 29,69 30,86']};
+const NP={sup:['12,78 24,78 52,78 68,64 74,88 30,88 28,66','12,78 24,78 52,78 68,64 74,88 26,62 26,46'],
+elev:['50,14 50,26 50,54 50,72 50,90 52,41 54,55','50,14 50,26 50,54 50,72 50,90 64,28 78,28'],
+pux:['44,28 44,40 44,68 66,68 66,90 52,26 56,10','40,28 42,40 44,68 66,68 66,90 48,56 52,38'],
+tri:['50,20 50,32 50,58 50,74 50,91 56,16 42,22','50,20 50,32 50,58 50,74 50,91 56,16 54,3'],
+ext:['36,24 36,36 38,64 62,64 62,90 42,52 48,64','36,24 36,36 38,64 62,64 88,62 42,52 48,64'],
+pant:['50,16 50,28 50,55 50,73 50,91 52,43 52,57','50,10 50,22 50,49 50,67 50,86 52,37 52,51'],
+corr:['56,16 52,28 48,52 66,64 62,84 64,40 72,30','56,16 52,28 48,52 40,70 20,74 38,38 36,52']};
+// id|nome|movimento|como fazer
+const LIB={
+'Peito':['Mantenha as escápulas firmes e controle a descida.',`flex|Flexão de braço|=|
+supm|Supino na máquina||Empurre à frente sem travar os cotovelos.
+suph|Supino reto com halteres|sup|Desça até os cotovelos na linha do banco e empurre.
+supb|Supino reto com barra|sup|Desça a barra ao meio do peito. Use apoio de alguém.
+supi|Supino inclinado||Banco a 30 ou 45°, empurre para cima.
+cruc|Crucifixo||Abra os braços com cotovelos levemente dobrados.
+peck|Voador (peck deck)||Una os braços à frente sem tirar as costas do apoio.
+cross|Crossover na polia||Leve as mãos à frente e para baixo.`],
+'Costas':['Coluna neutra, puxe com os cotovelos.',`remada|Remada curvada|=|
+puxf|Puxada frontal|pux|Puxe a barra até o alto do peito.
+remb|Remada baixa na polia||Sentado, traga o pegador ao abdômen.
+remu|Remada unilateral (serrote)||Apoie uma mão no banco e puxe o halter ao quadril.
+puxt|Puxada com triângulo|pux|Puxe até o peito com os cotovelos fechados.
+pull|Pulldown de braços estendidos||Em pé, leve a barra até as coxas.
+barra|Barra fixa||Suba até o queixo passar a barra, desça devagar.`],
+'Ombros':['Não use impulso do tronco.',`ombro|Desenvolvimento com halteres|=|
+elat|Elevação lateral||Suba os braços pelos lados até a altura dos ombros.
+efro|Elevação frontal|elev|Suba os braços à frente até a altura dos ombros.
+desm|Desenvolvimento na máquina||Empurre para cima sem encolher o pescoço.
+cinv|Crucifixo invertido||Tronco inclinado, abra os braços para os lados.
+face|Face pull||Puxe a corda em direção ao rosto.
+arn|Desenvolvimento Arnold||Gire as palmas para fora enquanto sobe.`],
+'Bíceps':['Cotovelos parados junto ao corpo.',`rosca|Rosca direta|=|
+rmar|Rosca martelo|=rosca|Palmas voltadas uma para a outra.
+ralt|Rosca alternada|=rosca|Um braço de cada vez, girando a palma para cima.
+rsco|Rosca Scott||Braços apoiados no banco, desça sem esticar de repente.
+rpol|Rosca na polia|=rosca|Puxe a barra da polia baixa.
+rcon|Rosca concentrada||Sentado, cotovelo apoiado na coxa.`],
+'Tríceps':['Mova só o antebraço.',`tpol|Tríceps na polia||Estenda os braços para baixo.
+tcor|Tríceps corda||Abra a corda no fim do movimento.
+tfra|Tríceps francês|tri|Peso atrás da cabeça, estenda para cima.
+ttes|Tríceps testa||Deitado, desça o peso em direção à testa.
+tban|Mergulho no banco||Mãos no banco, desça dobrando os cotovelos.
+tcoi|Tríceps coice||Tronco inclinado, estenda o braço para trás.`],
+'Quadríceps e glúteos':['Joelhos alinhados com os pés.',`agach|Agachamento livre|=|
+legp|Leg press||Desça com controle, sem tirar o quadril do banco.
+extn|Cadeira extensora|ext|Estenda os joelhos sem dar tranco.
+afundo|Afundo|=|
+hack|Agachamento hack||Costas no apoio, desça com controle.
+bulg|Agachamento búlgaro||Pé de trás no banco, desça na vertical.
+step|Subida no banco||Suba apoiando o pé inteiro.`],
+'Posterior e glúteos':['Não curve a lombar.',`ponte|Ponte de glúteos|=|
+mflex|Mesa flexora||Dobre os joelhos sem levantar o quadril.
+stiff|Stiff|=|
+cflex|Cadeira flexora||Sentado, puxe os calcanhares para baixo.
+hipt|Elevação pélvica||Costas no banco, suba o quadril com peso.
+abdu|Cadeira abdutora||Afaste os joelhos e volte devagar.`],
+'Panturrilha':['Amplitude completa, sem quicar.',`pemp|Panturrilha em pé|pant|Suba na ponta dos pés e desça devagar.
+pdeg|Panturrilha no degrau|pant|Calcanhares fora do degrau, desça e suba.
+psen|Panturrilha sentado||Peso sobre os joelhos, eleve os calcanhares.
+plpr|Panturrilha no leg press||Empurre com a ponta dos pés, com a trava de segurança.
+puni|Panturrilha unilateral|pant|Uma perna de cada vez, com apoio.`],
+'Abdominais':['Solte o ar no esforço e não puxe o pescoço.',`abdom|Abdominal curto|=|
+prancha|Prancha|=|
+escal|Escalador|=|
+infra|Elevação de pernas||Deitado, suba as pernas sem soltar a lombar do chão.
+obli|Abdominal oblíquo||Leve o cotovelo em direção ao joelho oposto.
+plat|Prancha lateral||Apoie um antebraço e alinhe o corpo.
+bike|Abdominal bicicleta||Alterne cotovelo e joelho opostos.`],
+'Cardio':['Mantenha um ritmo em que ainda consiga falar.',`cami|Caminhada|corr|Passada natural, postura ereta.
+corr|Corrida leve|corr|Aterrisse suavemente.
+bici|Bicicleta||Ajuste o banco para o joelho não travar.
+elip|Elíptico||Baixo impacto, tronco ereto.
+cord|Pular corda||Saltos baixos, na ponta dos pés.
+poli|Polichinelo||Abra braços e pernas em ritmo constante.`]};
+const GR={};for(const g in LIB){const[tip,t]=LIB[g];GR[g]=t.split('\n').map(line=>{const[id,name,m,how]=line.split('|');if(!m.startsWith('=')){E[id]=[name,how,tip,...(NP[m]||[])]}else{const b=E[m.slice(1)||id];E[id]=[name,how||b[1],b[2],b[3],b[4]]}return id})}
 const G={hip:['Hipertrofia','8 a 12 repetições',60,90],forca:['Força','4 a 6 repetições, com mais carga',120,180],emag:['Emagrecimento','12 a 15 repetições',30,45],cond:['Condicionamento','40 s de esforço',15,30]};
-const L={ini:['Iniciante',2,4],int:['Intermediário',3,5],pro:['Profissional',4,5]};
-const FA=['Corpo todo A','agach flex remada ponte prancha'],FB=['Corpo todo B','afundo ombro stiff rosca abdom'],C=['Cardio e abdômen','escal agach afundo abdom prancha'],SA=['Superiores A','flex remada ombro rosca prancha'],SB=['Superiores B','ombro remada flex rosca abdom'],IA=['Inferiores A','agach afundo stiff ponte abdom'],IB=['Inferiores B','stiff ponte agach afundo prancha'];
+const L={ini:['Iniciante',2,5],int:['Intermediário',3,6],pro:['Profissional',4,7]};
+const P_='Peito',Co='Costas',O='Ombros',Bi='Bíceps',Tr='Tríceps',Q='Quadríceps e glúteos',Po='Posterior e glúteos',Pa='Panturrilha',Ab='Abdominais';
+const FA=[Q,P_,Co,O,Ab,Po,Pa],FB=[Po,Co,P_,Bi,Tr,Q,Ab],C=[Ab,Q,Ab,Pa,Ab,Po,O],SA=[P_,Co,O,Bi,Tr,P_,Co],SB=[Co,P_,O,Tr,Bi,Co,Ab],IA=[Q,Po,Q,Pa,Ab,Po,Q],IB=[Po,Q,Po,Pa,Ab,Q,Pa];
 const PLAN=[[FA],[FA,FB],[FA,FB,C],[SA,IA,SB,IB],[SA,IA,C,SB,IB],[SA,IA,C,SB,IB,FA],[SA,IA,C,SB,IB,FA,C]];
+const isC=id=>GR.Cardio.includes(id),CT={hip:'10 a 15 min moderados',forca:'10 min leves',emag:'20 a 30 min moderados',cond:'15 min alternando 1 min forte e 1 leve'};
 const D=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'],$=id=>document.getElementById(id),app=$('app');
 const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let saved=get('ficha3'),S,step,view,figs=[],open=null;
@@ -54,9 +131,9 @@ const btn=(text,fn,cls)=>{const b=el('button',text,cls);b.onclick=fn;return b};
 const go=n=>{step=n;render();scrollTo(0,0)};
 const days=()=>[...S.days].sort((a,b)=>(a||7)-(b||7));
 function edit(){S=saved?JSON.parse(JSON.stringify(saved)):{goal:null,level:null,days:[],ex:{}};go(1)}
-function auto(){days().forEach((d,i)=>{const p=PLAN[S.days.length-1][i];S.ex[d]=p[1].split(' ').slice(0,L[S.level][2])})}
+function auto(){const used={};days().forEach((d,i)=>{S.ex[d]=PLAN[S.days.length-1][i].slice(0,L[S.level][2]).map(g=>{used[g]=used[g]||0;return GR[g][used[g]++%GR[g].length]});const c=S.level=='ini'?['cami','bici','elip']:GR.Cardio;S.ex[d].push(c[i%c.length])})}
 const DIAS=28;
-function save(){S.since=Date.now();saved=S;set('ficha3',S);$('min').value=G[S.goal][2];$('max').value=G[S.goal][3];set('rest',[G[S.goal][2],G[S.goal][3]]);view=new Date().getDay();go(5)}
+function save(){S.v=2;S.since=Date.now();saved=S;set('ficha3',S);$('min').value=G[S.goal][2];$('max').value=G[S.goal][3];set('rest',[G[S.goal][2],G[S.goal][3]]);view=new Date().getDay();go(5)}
 const today=()=>new Date().toDateString();
 let W=get('sess');
 function sess(){if(!W||W.date!=today())W={date:today(),start:0,acc:0,sets:{}};return W}
@@ -72,21 +149,21 @@ else if(step==3){el('p','Etapa 2');el('h1','Em quais dias vai treinar?');el('p',
 const pro=S.level=='pro';btn(pro?'Próxima etapa':'Montar meu treino',()=>{if(pro){if(!Object.keys(S.ex).length)auto();go(4)}else{auto();save()}},'go').disabled=!S.days.length;btn('Voltar',()=>go(1))}
 else if(step==4){el('p','Etapa 3');el('h1','Monte sua ficha');let ok;const check=()=>ok.disabled=days().some(d=>!S.ex[d].length);
 days().forEach((d,i)=>{const box=el('details',`<summary>${D[d]}</summary>`);box.open=i==0;
-for(const id in E){const l=document.createElement('label');l.className='x';l.innerHTML=`<input type="checkbox">${E[id][0]}`;const c=l.firstChild;c.checked=S.ex[d].includes(id);c.onchange=()=>{S.ex[d]=c.checked?[...S.ex[d],id]:S.ex[d].filter(x=>x!=id);check()};box.append(l)}});
+for(const gr in GR){const t=document.createElement('p');t.innerHTML='<b>'+gr+'</b>';box.append(t);for(const id of GR[gr]){const l=document.createElement('label');l.className='x';l.innerHTML=`<input type="checkbox">${E[id][0]}`;const c=l.firstChild;c.checked=S.ex[d].includes(id);c.onchange=()=>{S.ex[d]=c.checked?[...S.ex[d],id]:S.ex[d].filter(x=>x!=id);check()};box.append(l)}}});
 ok=btn('Salvar minha ficha',save,'go');check();btn('Voltar',()=>go(3))}
 else{const F=saved,list=F.days.includes(view)&&F.ex[view],g=G[F.goal],n=L[F.level][1];
 el('p',`${g[0]}, nível ${L[F.level][0].toLowerCase()}, ${D[view]}${view==new Date().getDay()?' (hoje)':''}`);el('h1',list?'Seu treino':'Dia de descanso');
 const nav=el('div','','row');[1,2,3,4,5,6,0].forEach(d=>{const b=document.createElement('button');b.textContent=D[d].slice(0,3);b.style.padding='0';b.className=d==view?'on':'';if(F.days.includes(d))b.style.background='var(--line)';b.onclick=()=>{view=d;open=null;render()};nav.append(b)});
 if(list){el('p','Aqueça antes. Ao terminar cada série, toque em "Concluí uma série" para contar o descanso.');
-list.forEach(id=>{const e=E[id],key=view+id,done=sess().sets[key]||0;
-const box=el('details',`<summary>${e[0]}<span>${done} de ${n} séries, ${id=='prancha'?'20 a 40 s':g[1]}</span></summary><svg viewBox="0 0 100 100" role="img" aria-label="Demonstração: ${e[0]}"></svg><p><b>Como fazer:</b> ${e[1]}</p><p><b>Evite:</b> ${e[2]}</p>`,done>=n?'ok':'');
+list.forEach(id=>{const e=E[id],key=view+id,n=isC(id)?1:L[F.level][1],done=sess().sets[key]||0;
+const box=el('details',`<summary>${e[0]}<span>${isC(id)?'Cardio: '+CT[F.goal]:done+' de '+n+' séries, '+(id=='prancha'||id=='plat'?'20 a 40 s':g[1])}</span></summary>${e[3]?'<svg viewBox="0 0 100 100" role="img" aria-label="Demonstração"></svg>':''}<p><b>Como fazer:</b> ${e[1]}</p><p><b>Evite:</b> ${e[2]}</p>`,done>=n?'ok':'');
 box.open=open==id;box.querySelector('summary').onclick=()=>open=box.open?null:id;
-const b=document.createElement('button');b.className='go';b.textContent=done>=n?'Exercício concluído ✓':'Concluí uma série';b.disabled=done>=n;b.onclick=()=>doSet(key,e[0],n,list);box.append(b);
+const b=document.createElement('button');b.className='go';b.textContent=done>=n?'Exercício concluído ✓':isC(id)?'Concluí o cardio':'Concluí uma série';b.disabled=done>=n;b.onclick=()=>doSet(key,e[0],n,list);box.append(b);
 if(done){const u=document.createElement('button');u.textContent='Desfazer última série';u.onclick=()=>{sess().sets[key]--;set('sess',W);render()};box.append(u)}
-figs.push([box,box.querySelector('svg'),P(e[3]),P(e[4])])})}
+if(e[3])figs.push([box,box.querySelector('svg'),P(e[3]),P(e[4])])})}
 if(!F.since){F.since=Date.now();set('ficha3',F)}
 const passou=Math.floor((Date.now()-F.since)/864e5);
-if(passou>=DIAS||new Date(F.since).toDateString()==today())btn('Alterar minha ficha',edit);
+if(F.v!=2||passou>=DIAS||new Date(F.since).toDateString()==today())btn('Alterar minha ficha',edit);
 else el('p',`Siga esta ficha. A alteração será liberada em ${DIAS-passou} dia(s).`);el('p','<small>Bonecos são esquemas simplificados. Pare se sentir dor ou tontura. Com lesão ou problema de saúde, procure um médico e um profissional de educação física.</small>')}}
 function anim(t){const m=(1-Math.cos(t/500))/2;
 for(const[box,s,a,b]of figs){if(!box.open)continue;
@@ -104,7 +181,7 @@ function run(on){sess();if(on&&!W.start){W.start=Date.now();awake()}if(!on&&W.st
 function stop(m){t0=0;$('start').textContent='Iniciar descanso';$('msg').textContent=m}
 function rest(text){t0=Date.now();phase=0;last=0;label=text;$('start').textContent='Parar';$('msg').textContent='Descansando. '+text}
 function doSet(key,name,n,list){sound();run(true);const v=W.sets[key]=(W.sets[key]||0)+1;set('sess',W);
-if(list.every(id=>(W.sets[view+id]||0)>=n)){run(false);stop('Treino concluído em '+fmt(elapsed())+'. Parabéns!');beep(3)}
+if(list.every(id=>(W.sets[view+id]||0)>=(isC(id)?1:L[saved.level][1]))){run(false);stop('Treino concluído em '+fmt(elapsed())+'. Parabéns!');beep(3)}
 else rest(v<n?`Falta(m) ${n-v} série(s) de ${name}.`:`${name} concluído. Vá ao próximo exercício.`);render()}
 function tick(){$('total').textContent=fmt(elapsed());$('wbtn').textContent=W.start?'Pausar treino':W.acc?'Continuar treino':'Iniciar treino';
 if(!t0){return}const s=Math.floor((Date.now()-t0)/1000),a=+$('min').value,b=+$('max').value;$('clock').textContent=fmt(s);
