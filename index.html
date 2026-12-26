@@ -55,18 +55,22 @@ const go=n=>{step=n;render();scrollTo(0,0)};
 const days=()=>[...S.days].sort((a,b)=>(a||7)-(b||7));
 function edit(){S=saved?JSON.parse(JSON.stringify(saved)):{goal:null,level:null,days:[],ex:{}};go(1)}
 function auto(){days().forEach((d,i)=>{const p=PLAN[S.days.length-1][i];S.ex[d]=p[1].split(' ').slice(0,L[S.level][2])})}
-function save(){saved=S;set('ficha3',S);$('min').value=G[S.goal][2];$('max').value=G[S.goal][3];set('rest',[G[S.goal][2],G[S.goal][3]]);view=new Date().getDay();go(5)}
+const DIAS=28;
+function save(){S.since=Date.now();saved=S;set('ficha3',S);$('min').value=G[S.goal][2];$('max').value=G[S.goal][3];set('rest',[G[S.goal][2],G[S.goal][3]]);view=new Date().getDay();go(5)}
 const today=()=>new Date().toDateString();
 let W=get('sess');
 function sess(){if(!W||W.date!=today())W={date:today(),start:0,acc:0,sets:{}};return W}
 function choose(title,obj,prop){el('h1',title);for(const k in obj)btn(obj[k][0],()=>{S[prop]=k;S.ex={};render()},S[prop]==k?'on':'')}
 function render(){app.innerHTML='';figs=[];
-if(step==1){el('p','Etapa 1');choose('Qual é o seu objetivo?',G,'goal');btn('Próxima etapa',()=>go(2),'go').disabled=!S.goal}
-else if(step==2){el('p','Etapa 2');choose('Qual é o seu nível?',L,'level');el('p','Iniciante e intermediário recebem o treino pronto. Profissional pode escolher os exercícios.');btn('Próxima etapa',()=>go(3),'go').disabled=!S.level;btn('Voltar',()=>go(1))}
-else if(step==3){el('p','Etapa 3');el('h1','Em quais dias vai treinar?');el('p','Escolha livremente. O ideal é ter ao menos um dia de descanso por semana.');
+if(step==1){el('p','Etapa 1');choose('Qual é o seu objetivo?',G,'goal');
+el('h1','Você já pratica musculação ou outro treino de força?');
+[['nunca','Não, sou iniciante ou estou parado','ini'],['novo','Sim, há menos de 6 meses','ini'],['medio','Sim, de 6 meses a 2 anos','int'],['antigo','Sim, há mais de 2 anos','pro']].forEach(([k,t,l])=>btn(t,()=>{S.exp=k;S.level=l;S.ex={};render()},S.exp==k?'on':''));
+if(S.exp)el('p',`Seu nível: <b>${L[S.level][0]}</b>`);
+btn('Próxima etapa',()=>go(3),'go').disabled=!S.goal||!S.exp}
+else if(step==3){el('p','Etapa 2');el('h1','Em quais dias vai treinar?');el('p','Escolha livremente. O ideal é ter ao menos um dia de descanso por semana.');
 [1,2,3,4,5,6,0].forEach(d=>{const on=S.days.includes(d);btn(D[d],()=>{S.days=on?S.days.filter(x=>x!=d):[...S.days,d];S.ex={};render()},on?'on':'')});
-const pro=S.level=='pro';btn(pro?'Próxima etapa':'Montar meu treino',()=>{if(pro){if(!Object.keys(S.ex).length)auto();go(4)}else{auto();save()}},'go').disabled=!S.days.length;btn('Voltar',()=>go(2))}
-else if(step==4){el('p','Etapa 4');el('h1','Monte sua ficha');let ok;const check=()=>ok.disabled=days().some(d=>!S.ex[d].length);
+const pro=S.level=='pro';btn(pro?'Próxima etapa':'Montar meu treino',()=>{if(pro){if(!Object.keys(S.ex).length)auto();go(4)}else{auto();save()}},'go').disabled=!S.days.length;btn('Voltar',()=>go(1))}
+else if(step==4){el('p','Etapa 3');el('h1','Monte sua ficha');let ok;const check=()=>ok.disabled=days().some(d=>!S.ex[d].length);
 days().forEach((d,i)=>{const box=el('details',`<summary>${D[d]}</summary>`);box.open=i==0;
 for(const id in E){const l=document.createElement('label');l.className='x';l.innerHTML=`<input type="checkbox">${E[id][0]}`;const c=l.firstChild;c.checked=S.ex[d].includes(id);c.onchange=()=>{S.ex[d]=c.checked?[...S.ex[d],id]:S.ex[d].filter(x=>x!=id);check()};box.append(l)}});
 ok=btn('Salvar minha ficha',save,'go');check();btn('Voltar',()=>go(3))}
@@ -80,7 +84,10 @@ box.open=open==id;box.querySelector('summary').onclick=()=>open=box.open?null:id
 const b=document.createElement('button');b.className='go';b.textContent=done>=n?'Exercício concluído ✓':'Concluí uma série';b.disabled=done>=n;b.onclick=()=>doSet(key,e[0],n,list);box.append(b);
 if(done){const u=document.createElement('button');u.textContent='Desfazer última série';u.onclick=()=>{sess().sets[key]--;set('sess',W);render()};box.append(u)}
 figs.push([box,box.querySelector('svg'),P(e[3]),P(e[4])])})}
-btn('Alterar minha ficha',edit);el('p','<small>Bonecos são esquemas simplificados. Pare se sentir dor ou tontura. Com lesão ou problema de saúde, procure um médico e um profissional de educação física.</small>')}}
+if(!F.since){F.since=Date.now();set('ficha3',F)}
+const passou=Math.floor((Date.now()-F.since)/864e5);
+if(passou>=DIAS||new Date(F.since).toDateString()==today())btn('Alterar minha ficha',edit);
+else el('p',`Siga esta ficha. A alteração será liberada em ${DIAS-passou} dia(s).`);el('p','<small>Bonecos são esquemas simplificados. Pare se sentir dor ou tontura. Com lesão ou problema de saúde, procure um médico e um profissional de educação física.</small>')}}
 function anim(t){const m=(1-Math.cos(t/500))/2;
 for(const[box,s,a,b]of figs){if(!box.open)continue;
 const[h,o,q,j,f,c,n]=a.map((p,i)=>p.map((v,x)=>(v+(b[i][x]-v)*m).toFixed(1)));
